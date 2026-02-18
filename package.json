@@ -1,0 +1,40 @@
+{
+  "name": "gbg-formatter",
+  "version": "1.0.0",
+  "description": "Göteborgs Stad Template Formatter – Applicerar Göteborgs Stads grafiska profil på PowerPoint- och Word-dokument",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder"
+  },
+  "author": "Grundskoleförvaltningen, Göteborgs Stad",
+  "license": "MIT",
+  "dependencies": {
+    "docx": "^9.1.1",
+    "jszip": "^3.10.1",
+    "pptxgenjs": "^3.12.0",
+    "xml2js": "^0.6.2"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "se.goteborg.gbg-formatter",
+    "productName": "GBG Formatter",
+    "files": [
+      "**/*",
+      "!node_modules/.cache"
+    ],
+    "mac": {
+      "category": "public.app-category.productivity"
+    },
+    "win": {
+      "target": "nsis"
+    },
+    "linux": {
+      "target": "AppImage"
+    }
+  }
+}

@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <title>GBG Formatter — Göteborgs Stad</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --blue: #0077B3;
+      --blue-dark: #005a8a;
+      --black: #1A1A1A;
+      --gray: #4D4D4D;
+      --light-gray: #F5F5F5;
+      --white: #FFFFFF;
+      --green: #2E7D32;
+      --red: #C62828;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--light-gray);
+      color: var(--black);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      -webkit-app-region: drag;
+      user-select: none;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--blue);
+      color: var(--white);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    header .logo-text {
+      font-size: 13px;
+      opacity: 0.85;
+    }
+
+    header h1 {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    header .tagline {
+      font-size: 11px;
+      opacity: 0.7;
+      margin-top: 2px;
+    }
+
+    /* ── Main area ── */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      -webkit-app-region: no-drag;
+    }
+
+    /* ── Drop zone ── */
+    .drop-zone {
+      width: 100%;
+      max-width: 520px;
+      border: 2px dashed #b0b0b0;
+      border-radius: 12px;
+      padding: 48px 32px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: var(--white);
+    }
+
+    .drop-zone:hover,
+    .drop-zone.drag-over {
+      border-color: var(--blue);
+      background: #e8f4fb;
+    }
+
+    .drop-zone .icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .drop-zone h2 {
+      font-size: 16px;
+      margin-bottom: 8px;
+      color: var(--black);
+    }
+
+    .drop-zone p {
+      font-size: 13px;
+      color: var(--gray);
+    }
+
+    .drop-zone .formats {
+      margin-top: 12px;
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .drop-zone .formats span {
+      background: var(--light-gray);
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gray);
+    }
+
+    /* ── File info section ── */
+    .file-info {
+      display: none;
+      width: 100%;
+      max-width: 520px;
+      margin-top: 20px;
+      background: var(--white);
+      border-radius: 10px;
+      padding: 20px 24px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+
+    .file-info.visible { display: block; }
+
+    .file-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .file-row .file-icon {
+      font-size: 28px;
+    }
+
+    .file-row .file-name {
+      font-size: 14px;
+      font-weight: 600;
+      word-break: break-all;
+    }
+
+    .file-row .file-ext {
+      font-size: 12px;
+      color: var(--gray);
+    }
+
+    /* ── Logo option ── */
+    .logo-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-top: 1px solid #eee;
+      font-size: 13px;
+      color: var(--gray);
+    }
+
+    .logo-row button {
+      background: none;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      color: var(--gray);
+      transition: all 0.15s;
+    }
+
+    .logo-row button:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .logo-row .logo-status {
+      font-size: 12px;
+      color: var(--green);
+    }
+
+    /* ── Action button ── */
+    .actions {
+      margin-top: 20px;
+      width: 100%;
+      max-width: 520px;
+      display: none;
+    }
+
+    .actions.visible { display: block; }
+
+    .btn-format {
+      width: 100%;
+      padding: 14px;
+      background: var(--blue);
+      color: var(--white);
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-format:hover { background: var(--blue-dark); }
+
+    .btn-format:disabled {
+      background: #a0c4d8;
+      cursor: not-allowed;
+    }
+
+    /* ── Progress / status ── */
+    .status {
+      margin-top: 16px;
+      width: 100%;
+      max-width: 520px;
+      text-align: center;
+      font-size: 13px;
+      min-height: 20px;
+    }
+
+    .status.processing { color: var(--blue); }
+    .status.success { color: var(--green); }
+    .status.error { color: var(--red); }
+
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--blue);
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 12px;
+      font-size: 11px;
+      color: #999;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>GBG Formatter</h1>
+      <div class="tagline">Hållbar stad – öppen för världen</div>
+    </div>
+  </header>
+
+  <main>
+    <div class="drop-zone" id="dropZone">
+      <span class="icon">📄</span>
+      <h2>Dra och släpp ditt dokument här</h2>
+      <p>eller klicka för att välja fil</p>
+      <div class="formats">
+        <span>.pptx</span>
+        <span>.docx</span>
+      </div>
+    </div>
+
+    <div class="file-info" id="fileInfo">
+      <div class="file-row">
+        <span class="file-icon" id="fileIcon">📊</span>
+        <div>
+          <div class="file-name" id="fileName">—</div>
+          <div class="file-ext" id="fileExt">—</div>
+        </div>
+      </div>
+      <div class="logo-row">
+        <span>Logotyp:</span>
+        <button id="btnLogo">Välj logotyp...</button>
+        <span class="logo-status" id="logoStatus"></span>
+      </div>
+    </div>
+
+    <div class="actions" id="actions">
+      <button class="btn-format" id="btnFormat">Formatera dokument</button>
+    </div>
+
+    <div class="status" id="status"></div>
+  </main>
+
+  <footer>
+    Grundskoleförvaltningen &middot; Göteborgs Stad
+  </footer>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
